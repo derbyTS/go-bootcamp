@@ -9,4 +9,5 @@ go get golang.org/x/crypto/argon2
 go get github.com/go-mail/mail/v2
 go get github.com/microcosm-cc/bluemonday
 go install mvdan.cc/garble@latest
+go install google.golang.org/protobuf/cmd/protoc-gen-go@latest
 ```
