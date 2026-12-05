@@ -1,0 +1,14 @@
+version: v2
+lint:
+  modules:
+    - path: proto # or "." if .proto files sit directly under the module root
+  use:
+    - STANDARD
+  # except:
+  # - SERVICE_SUFFIX
+  # - RPC_REQUEST_STANDARD_NAME
+  # - PACKAGE_DIRECTORY_MATCH
+  # - PACKAGE_VERSION_SUFFIX
+breaking:
+  use:
+    - FILE
