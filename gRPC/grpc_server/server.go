@@ -19,8 +19,12 @@ func (s *server) Add(ctx context.Context, req *pb.AddRequest) (*pb.AddResponse, 
 	// req = &pb.AddRequest{A: 42, B: 10}
 	// a := req.GetA()
 
+	sum := req.A + req.B
+	log.Println("trying to pring something")
+	log.Println("Sum: ", sum)
+
 	return &pb.AddResponse{
-		Sum: req.A + req.B,
+		Sum: sum,
 	}, nil
 }
 
