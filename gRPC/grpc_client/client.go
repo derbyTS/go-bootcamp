@@ -8,13 +8,21 @@ import (
 	pb "simplegrpcclient/proto/gen"
 
 	"google.golang.org/grpc"
-	"google.golang.org/grpc/credentials/insecure"
+	"google.golang.org/grpc/credentials"
 )
 
 func main() {
+	cert := "cert.pem"
+
+	credentials, err := credentials.NewClientTLSFromFile(cert, "")
+	if err != nil {
+		log.Fatalln("Failed to load credentials", err)
+		return
+	}
+
 	conn, err := grpc.NewClient(
 		"localhost:50051",
-		grpc.WithTransportCredentials(insecure.NewCredentials()),
+		grpc.WithTransportCredentials(credentials),
 	)
 	if err != nil {
 		log.Fatalln(err)
