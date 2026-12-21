@@ -2,10 +2,22 @@ syntax = "proto3";
 
 package calculator;
 
+import "farewell/farewell.proto";
+import "greeter.proto";
+
 option go_package = "/proto/gen;mainapipb";
 
 service CalculateService {
   rpc Add(AddRequest) returns (AddResponse);
+}
+
+service GreetService {
+  rpc Greet(HelloRequest) returns (HelloResponse);
+  rpc Add(HelloRequest) returns (HelloResponse);
+}
+
+service BidFarewell {
+  rpc BidGoodBye(farewell.GoodbyeRequest) returns (farewell.GoodbyeResponse);
 }
 
 message AddRequest {

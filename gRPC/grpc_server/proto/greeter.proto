@@ -1,0 +1,26 @@
+syntax = "proto3";
+
+package calculator;
+
+option go_package = "/proto/gen;mainapipb";
+
+// AufwiedershenService exist in farewell package but we can see that it works in calculator package cause it is separate
+// service AufwiedershenService {
+//   rpc BidGoodBye(GoodbyeRequest) returns (GoodbyeResponse);
+// }
+//
+// message GoodbyeRequest {
+//   string name = 1;
+// }
+//
+// message GoodbyeResponse {
+//   string message = 2;
+// }
+
+message HelloRequest {
+  string name = 1;
+}
+
+message HelloResponse {
+  string message = 1;
+}

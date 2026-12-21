@@ -6,6 +6,7 @@ import (
 	"time"
 
 	pb "simplegrpcclient/proto/gen"
+	farewellpb "simplegrpcclient/proto/gen/farewell"
 
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/credentials"
@@ -31,20 +32,49 @@ func main() {
 	defer conn.Close()
 
 	client := pb.NewCalculateServiceClient(conn)
+	client1 := pb.NewGreetServiceClient(conn)
+	// fwClient := farewellpb.NewAufwiedershenServiceClient(conn)
+	fwClient := pb.NewBidFarewellClient(conn)
 
 	ctx, cancel := context.WithTimeout(context.Background(), time.Second)
 
 	defer cancel()
 
-	req := pb.AddRequest{
+	req := &pb.AddRequest{
 		A: 10,
 		B: 20,
 	}
-
-	res, err := client.Add(ctx, &req)
+	res, err := client.Add(ctx, req)
 	if err != nil {
 		log.Fatalln("Could not add: ", err)
 	}
 
+	req1 := &pb.HelloRequest{
+		Name: "John",
+	}
+	res1, err := client1.Greet(ctx, req1)
+	if err != nil {
+		log.Fatalln("Could not greet: ", err)
+	}
+
+	resAddFromGreeter, err := client1.Add(ctx, req1)
+	if err != nil {
+		log.Fatalln("Could not Add: ", err)
+	}
+
+	reqGoodBye := &farewellpb.GoodbyeRequest{
+		Name: "Jane",
+	}
+
+	resFw, err := fwClient.BidGoodBye(ctx, reqGoodBye)
+	if err != nil {
+		log.Fatalln("Could not goodbye: ", err)
+	}
+
 	log.Println("Sum: ", res.Sum)
+	log.Println("Greet message: ", res1.Message)
+	log.Println("***Greet message from second Add: ***", resAddFromGreeter.Message)
+	log.Println("Goodbye message: ", resFw.Message)
+	// state := conn.GetState()
+	// log.Println(state)
 }

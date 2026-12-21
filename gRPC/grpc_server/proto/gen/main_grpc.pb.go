@@ -2,11 +2,12 @@
 // versions:
 // - protoc-gen-go-grpc v1.6.2
 // - protoc             v7.36.2
-// source: proto/main.proto
+// source: main.proto
 
 package mainapipb
 
 import (
+	farewell "simplegrpcserver/proto/gen/farewell"
 	context "context"
 	grpc "google.golang.org/grpc"
 	codes "google.golang.org/grpc/codes"
@@ -117,5 +118,247 @@ var CalculateService_ServiceDesc = grpc.ServiceDesc{
 		},
 	},
 	Streams:  []grpc.StreamDesc{},
-	Metadata: "proto/main.proto",
+	Metadata: "main.proto",
+}
+
+const (
+	GreetService_Greet_FullMethodName = "/calculator.GreetService/Greet"
+	GreetService_Add_FullMethodName   = "/calculator.GreetService/Add"
+)
+
+// GreetServiceClient is the client API for GreetService service.
+//
+// For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
+type GreetServiceClient interface {
+	Greet(ctx context.Context, in *HelloRequest, opts ...grpc.CallOption) (*HelloResponse, error)
+	Add(ctx context.Context, in *HelloRequest, opts ...grpc.CallOption) (*HelloResponse, error)
+}
+
+type greetServiceClient struct {
+	cc grpc.ClientConnInterface
+}
+
+func NewGreetServiceClient(cc grpc.ClientConnInterface) GreetServiceClient {
+	return &greetServiceClient{cc}
+}
+
+func (c *greetServiceClient) Greet(ctx context.Context, in *HelloRequest, opts ...grpc.CallOption) (*HelloResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(HelloResponse)
+	err := c.cc.Invoke(ctx, GreetService_Greet_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *greetServiceClient) Add(ctx context.Context, in *HelloRequest, opts ...grpc.CallOption) (*HelloResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(HelloResponse)
+	err := c.cc.Invoke(ctx, GreetService_Add_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+// GreetServiceServer is the server API for GreetService service.
+// All implementations must embed UnimplementedGreetServiceServer
+// for forward compatibility.
+type GreetServiceServer interface {
+	Greet(context.Context, *HelloRequest) (*HelloResponse, error)
+	Add(context.Context, *HelloRequest) (*HelloResponse, error)
+	mustEmbedUnimplementedGreetServiceServer()
+}
+
+// UnimplementedGreetServiceServer must be embedded to have
+// forward compatible implementations.
+//
+// NOTE: this should be embedded by value instead of pointer to avoid a nil
+// pointer dereference when methods are called.
+type UnimplementedGreetServiceServer struct{}
+
+func (UnimplementedGreetServiceServer) Greet(context.Context, *HelloRequest) (*HelloResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method Greet not implemented")
+}
+func (UnimplementedGreetServiceServer) Add(context.Context, *HelloRequest) (*HelloResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method Add not implemented")
+}
+func (UnimplementedGreetServiceServer) mustEmbedUnimplementedGreetServiceServer() {}
+func (UnimplementedGreetServiceServer) testEmbeddedByValue()                      {}
+
+// UnsafeGreetServiceServer may be embedded to opt out of forward compatibility for this service.
+// Use of this interface is not recommended, as added methods to GreetServiceServer will
+// result in compilation errors.
+type UnsafeGreetServiceServer interface {
+	mustEmbedUnimplementedGreetServiceServer()
+}
+
+func RegisterGreetServiceServer(s grpc.ServiceRegistrar, srv GreetServiceServer) {
+	// If the following call panics, it indicates UnimplementedGreetServiceServer was
+	// embedded by pointer and is nil.  This will cause panics if an
+	// unimplemented method is ever invoked, so we test this at initialization
+	// time to prevent it from happening at runtime later due to I/O.
+	if t, ok := srv.(interface{ testEmbeddedByValue() }); ok {
+		t.testEmbeddedByValue()
+	}
+	s.RegisterService(&GreetService_ServiceDesc, srv)
+}
+
+func _GreetService_Greet_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(HelloRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(GreetServiceServer).Greet(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: GreetService_Greet_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(GreetServiceServer).Greet(ctx, req.(*HelloRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _GreetService_Add_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(HelloRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(GreetServiceServer).Add(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: GreetService_Add_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(GreetServiceServer).Add(ctx, req.(*HelloRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+// GreetService_ServiceDesc is the grpc.ServiceDesc for GreetService service.
+// It's only intended for direct use with grpc.RegisterService,
+// and not to be introspected or modified (even as a copy)
+var GreetService_ServiceDesc = grpc.ServiceDesc{
+	ServiceName: "calculator.GreetService",
+	HandlerType: (*GreetServiceServer)(nil),
+	Methods: []grpc.MethodDesc{
+		{
+			MethodName: "Greet",
+			Handler:    _GreetService_Greet_Handler,
+		},
+		{
+			MethodName: "Add",
+			Handler:    _GreetService_Add_Handler,
+		},
+	},
+	Streams:  []grpc.StreamDesc{},
+	Metadata: "main.proto",
+}
+
+const (
+	BidFarewell_BidGoodBye_FullMethodName = "/calculator.BidFarewell/BidGoodBye"
+)
+
+// BidFarewellClient is the client API for BidFarewell service.
+//
+// For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
+type BidFarewellClient interface {
+	BidGoodBye(ctx context.Context, in *farewell.GoodbyeRequest, opts ...grpc.CallOption) (*farewell.GoodbyeResponse, error)
+}
+
+type bidFarewellClient struct {
+	cc grpc.ClientConnInterface
+}
+
+func NewBidFarewellClient(cc grpc.ClientConnInterface) BidFarewellClient {
+	return &bidFarewellClient{cc}
+}
+
+func (c *bidFarewellClient) BidGoodBye(ctx context.Context, in *farewell.GoodbyeRequest, opts ...grpc.CallOption) (*farewell.GoodbyeResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(farewell.GoodbyeResponse)
+	err := c.cc.Invoke(ctx, BidFarewell_BidGoodBye_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+// BidFarewellServer is the server API for BidFarewell service.
+// All implementations must embed UnimplementedBidFarewellServer
+// for forward compatibility.
+type BidFarewellServer interface {
+	BidGoodBye(context.Context, *farewell.GoodbyeRequest) (*farewell.GoodbyeResponse, error)
+	mustEmbedUnimplementedBidFarewellServer()
+}
+
+// UnimplementedBidFarewellServer must be embedded to have
+// forward compatible implementations.
+//
+// NOTE: this should be embedded by value instead of pointer to avoid a nil
+// pointer dereference when methods are called.
+type UnimplementedBidFarewellServer struct{}
+
+func (UnimplementedBidFarewellServer) BidGoodBye(context.Context, *farewell.GoodbyeRequest) (*farewell.GoodbyeResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method BidGoodBye not implemented")
+}
+func (UnimplementedBidFarewellServer) mustEmbedUnimplementedBidFarewellServer() {}
+func (UnimplementedBidFarewellServer) testEmbeddedByValue()                     {}
+
+// UnsafeBidFarewellServer may be embedded to opt out of forward compatibility for this service.
+// Use of this interface is not recommended, as added methods to BidFarewellServer will
+// result in compilation errors.
+type UnsafeBidFarewellServer interface {
+	mustEmbedUnimplementedBidFarewellServer()
+}
+
+func RegisterBidFarewellServer(s grpc.ServiceRegistrar, srv BidFarewellServer) {
+	// If the following call panics, it indicates UnimplementedBidFarewellServer was
+	// embedded by pointer and is nil.  This will cause panics if an
+	// unimplemented method is ever invoked, so we test this at initialization
+	// time to prevent it from happening at runtime later due to I/O.
+	if t, ok := srv.(interface{ testEmbeddedByValue() }); ok {
+		t.testEmbeddedByValue()
+	}
+	s.RegisterService(&BidFarewell_ServiceDesc, srv)
+}
+
+func _BidFarewell_BidGoodBye_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(farewell.GoodbyeRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(BidFarewellServer).BidGoodBye(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: BidFarewell_BidGoodBye_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(BidFarewellServer).BidGoodBye(ctx, req.(*farewell.GoodbyeRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+// BidFarewell_ServiceDesc is the grpc.ServiceDesc for BidFarewell service.
+// It's only intended for direct use with grpc.RegisterService,
+// and not to be introspected or modified (even as a copy)
+var BidFarewell_ServiceDesc = grpc.ServiceDesc{
+	ServiceName: "calculator.BidFarewell",
+	HandlerType: (*BidFarewellServer)(nil),
+	Methods: []grpc.MethodDesc{
+		{
+			MethodName: "BidGoodBye",
+			Handler:    _BidFarewell_BidGoodBye_Handler,
+		},
+	},
+	Streams:  []grpc.StreamDesc{},
+	Metadata: "main.proto",
 }

@@ -1,0 +1,17 @@
+syntax = "proto3";
+
+package farewell;
+
+option go_package = "/proto/gen/farewell;farewellpb";
+
+// service AufwiedershenService {
+//   rpc BidGoodBye(GoodbyeRequest) returns (GoodbyeResponse);
+// }
+
+message GoodbyeRequest {
+  string name = 1;
+}
+
+message GoodbyeResponse {
+  string message = 2;
+}
