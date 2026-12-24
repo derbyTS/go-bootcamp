@@ -5,12 +5,13 @@ import (
 	"fmt"
 	"log"
 	"net"
+	"simplegrpcserver/proto/gen/farewell"
 
 	pb "simplegrpcserver/proto/gen"
-	"simplegrpcserver/proto/gen/farewell"
 
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/credentials"
+	_ "google.golang.org/grpc/encoding/gzip"
 )
 
 type server struct {

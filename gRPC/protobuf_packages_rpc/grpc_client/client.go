@@ -10,6 +10,7 @@ import (
 
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/credentials"
+	"google.golang.org/grpc/encoding/gzip"
 )
 
 func main() {
@@ -24,6 +25,7 @@ func main() {
 	conn, err := grpc.NewClient(
 		"localhost:50051",
 		grpc.WithTransportCredentials(credentials),
+		// grpc.WithDefaultCallOptions(grpc.UseCompressor(gzip.Name)), // We can do thos so all grpc will use gzip
 	)
 	if err != nil {
 		log.Fatalln(err)
@@ -44,7 +46,7 @@ func main() {
 		A: 10,
 		B: 20,
 	}
-	res, err := client.Add(ctx, req)
+	res, err := client.Add(ctx, req, grpc.UseCompressor(gzip.Name))
 	if err != nil {
 		log.Fatalln("Could not add: ", err)
 	}
