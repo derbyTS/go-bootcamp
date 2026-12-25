@@ -7,11 +7,14 @@ import (
 	"net"
 	"simplegrpcserver/proto/gen/farewell"
 
+	// "time"
+
 	pb "simplegrpcserver/proto/gen"
 
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/credentials"
 	_ "google.golang.org/grpc/encoding/gzip"
+	"google.golang.org/grpc/metadata"
 )
 
 type server struct {
@@ -29,10 +32,44 @@ func (s *server) Add(ctx context.Context, req *pb.AddRequest) (*pb.AddResponse, 
 	// req = &pb.AddRequest{A: 42, B: 10}
 	// a := req.GetA()
 
+	md, ok := metadata.FromIncomingContext(ctx)
+	if !ok {
+		log.Println("No metadata received")
+	}
+	log.Println("Metadata: ", md)
+	val1, ok := md["authorization"]
+	if !ok {
+		log.Println("No metadata received")
+	}
+	log.Println("Autorization: ", val1[0])
+
+	// Set response headers
+	responseHeaders := metadata.Pairs(
+		"key1",
+		"testheader",
+		"key2",
+		"test1",
+	) // Remember the key normalization makes the key lowercase
+	err := grpc.SendHeader(ctx, responseHeaders)
+	if err != nil {
+		log.Println("Error sending header")
+		return nil, err
+	}
+
 	sum := req.A + req.B
-	log.Println("trying to pring something")
+	log.Println("trying to print something")
 	log.Println("Sum: ", sum)
 
+	// set trailer
+	// Takenote: Trailers exist for information that is only known after the handler runs
+	trailer := metadata.Pairs("testtrailer1", "testtrailer1", "testtrailer2", "testtrailer2")
+	err = grpc.SetTrailer(ctx, trailer)
+	if err != nil {
+		log.Println("Error setting trailer")
+		return nil, err
+	}
+
+	// time.Sleep(11 * time.Second)// I just test timeout here
 	return &pb.AddResponse{
 		Sum: sum,
 	}, nil

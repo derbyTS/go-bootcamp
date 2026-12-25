@@ -11,6 +11,7 @@ import (
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/credentials"
 	"google.golang.org/grpc/encoding/gzip"
+	"google.golang.org/grpc/metadata"
 )
 
 func main() {
@@ -46,10 +47,35 @@ func main() {
 		A: 10,
 		B: 20,
 	}
-	res, err := client.Add(ctx, req, grpc.UseCompressor(gzip.Name))
+
+	md := metadata.Pairs(
+		"authorization",
+		"Bearer=dkaljdioqwuoiwu",
+		"otherparamtest",
+		"test",
+	) // Remember the key normalization makes the key lowercase
+	ctx = metadata.NewOutgoingContext(ctx, md)
+	var responseHeader metadata.MD
+	var resTrailer metadata.MD
+	res, err := client.Add(
+		ctx,
+		req,
+		grpc.UseCompressor(gzip.Name),
+		grpc.Header(&responseHeader),
+		grpc.Trailer(&resTrailer),
+	)
 	if err != nil {
 		log.Fatalln("Could not add: ", err)
 	}
+	log.Println("header: ", responseHeader)
+	log.Printf("raw headers: %#v\n", map[string][]string(responseHeader))
+	log.Println("testheader value1: ", responseHeader["key1"][0])
+	log.Println("testheader value2: ", responseHeader["key2"][0])
+	// Takenote: Trailers exist for information that is only known after the handler runs
+
+	log.Println("resTrailer: ", resTrailer)
+	log.Printf("raw trailer: %#v\n", map[string][]string(resTrailer))
+	log.Println("resTrailer with key: ", resTrailer["testtrailer1"][0])
 
 	req1 := &pb.HelloRequest{
 		Name: "John",
