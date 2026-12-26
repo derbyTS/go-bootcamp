@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"google.golang.org/grpc"
+	// "google.golang.org/grpc/reflection"
 )
 
 type server struct {
@@ -102,6 +103,10 @@ func main() {
 
 	grpcServer := grpc.NewServer()
 	mainpb.RegisterCalculatorServer(grpcServer, &server{})
+
+	// Enable reflection
+	// Takenote: Disable it in production - it's for testing purposes only
+	// reflection.Register(grpcServer)
 
 	err = grpcServer.Serve(lis)
 	if err != nil {

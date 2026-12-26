@@ -15,6 +15,7 @@ import (
 	"google.golang.org/grpc/credentials"
 	_ "google.golang.org/grpc/encoding/gzip"
 	"google.golang.org/grpc/metadata"
+	"google.golang.org/grpc/reflection"
 )
 
 type server struct {
@@ -122,6 +123,7 @@ func main() {
 	pb.RegisterBidFarewellServer(grpcServer, &server{})
 	// farewellpb.RegisterAufwiedershenServiceServer(grpcServer, &server{})
 
+	reflection.Register(grpcServer)
 	log.Println("Server is running on port", port)
 	err = grpcServer.Serve(lis)
 	if err != nil {
