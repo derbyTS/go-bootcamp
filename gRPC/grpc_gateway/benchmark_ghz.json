@@ -1,0 +1,14 @@
+{
+    "proto": "proto/main.proto",
+    "call": "mainapi.Greeter.Greet",
+    "concurrency": 100,
+    "data": {
+        "name": "JohnDoe"
+    },
+    "max-duration": "20s",
+    "host": "localhost:50051",
+    "key": "key.pem",
+    "cert": "cert.pem",
+    "cacert": "cert.pem",
+    "root-cert": "cert.pem"
+}
