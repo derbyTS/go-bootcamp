@@ -12,4 +12,10 @@ openssl req -x509 -newkey rsa:2048 -nodes -keyout key.pem -out cert.pem -days 36
 openssl req -x509 -newkey rsa:2048 -nodes -keyout key.pem -out cert.pem -days 365 -subj "/C=PH/ST=Cavite/L=Bacoor/O=Dev/CN=localhost"
 openssl req -x509 -newkey rsa:2048 -nodes -keyout key.pem -out cert.pem -days 365 -config openssl.cnf
 
+openssl req -x509 -newkey rsa:2048 -nodes \
+  -keyout key.pem -out cert.pem -days 365 \
+  -config openssl.cnf -extensions req_ext
+
+openssl x509 -in cert.pem -noout -text | grep -A1 "Subject Alternative Name"
+
 ```

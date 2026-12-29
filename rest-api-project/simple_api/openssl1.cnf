@@ -10,6 +10,7 @@ C  = PH
 ST = Cavite
 L  = Bacoor
 O  = Dev
+OU = Organizational Unit
 CN = localhost
 
 [req_ext]
@@ -17,5 +18,4 @@ subjectAltName = @alt_names
 
 [alt_names]
 DNS.1 = localhost
-IP.1 = 127.0.0.1
-
+IP.1  = 127.0.0.1
