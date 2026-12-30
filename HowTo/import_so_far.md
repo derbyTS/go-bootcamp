@@ -15,4 +15,5 @@ go get google.golang.org/grpc
 go get github.com/envoyproxy/protoc-gen-validate/validate
 go install github.com/grpc-ecosystem/grpc-gateway/v2/protoc-gen-grpc-gateway@latest
 go get github.com/grpc-ecosystem/grpc-gateway/v2/runtime@latest
+go get go.mongodb.org/mongo-driver/v2/mongo
 ```
